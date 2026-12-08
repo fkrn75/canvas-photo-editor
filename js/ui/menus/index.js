@@ -10,5 +10,6 @@ import layerImage from "./layer-image.js";
 import tools from "./tools.js";
 import file from "./file.js";
 import panels from "./panels.js";
+import desktop from "./desktop.js";
 
-export const EXT_MENU_SOURCES = [filtersA, filtersB, adjust, layerImage, tools, file, panels];
+export const EXT_MENU_SOURCES = [filtersA, filtersB, adjust, layerImage, tools, file, panels, desktop];

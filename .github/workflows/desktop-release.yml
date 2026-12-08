@@ -1,0 +1,55 @@
+# 데스크톱 앱(Windows) 릴리스.
+# v* 태그를 push 하면 테스트 → 설치 파일 빌드·서명 → GitHub Release 에 올린다.
+# Release 의 latest.json 을 설치된 앱이 시작할 때 읽어 새 버전을 알아낸다.
+# 필요한 저장소 시크릿: TAURI_SIGNING_PRIVATE_KEY (업데이트 서명 개인키, 비밀번호 없음)
+name: 데스크톱 앱 릴리스
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: desktop/src-tauri -> target
+
+      - name: 태그와 package.json 버전 일치 확인
+        shell: bash
+        run: |
+          v=$(node -p "require('./package.json').version")
+          [ "v$v" = "${GITHUB_REF_NAME}" ] || { echo "태그 ${GITHUB_REF_NAME} 와 package.json 버전 v$v 이 다릅니다"; exit 1; }
+
+      - name: 단위 테스트
+        run: npm test
+
+      - name: 데스크톱 빌드 도구 설치
+        working-directory: desktop
+        run: npm ci
+
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+        with:
+          projectPath: desktop
+          tauriScript: npx tauri
+          tagName: ${{ github.ref_name }}
+          releaseName: Canvas Photo Editor ${{ github.ref_name }}
+          releaseBody: 변경 내역은 CHANGELOG.md 를 참고하세요. 설치된 앱은 다음 실행 때 이 버전을 알려 줍니다.
+          releaseDraft: false
+          prerelease: false
+          includeUpdaterJson: true

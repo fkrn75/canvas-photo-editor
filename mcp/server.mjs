@@ -36,11 +36,12 @@ let clientInfo = null;       // 페이지가 알려준 정보(origin·버전)
 let httpReady = false;
 let httpError = null;
 
-// 확장 페이지(chrome-extension://)·로컬 정적서버만 허용 — 임의 웹페이지가 브리지를 가로채지 못하게 한다.
+// 확장 페이지(chrome-extension://)·로컬 정적서버·데스크톱 앱만 허용 — 임의 웹페이지가 브리지를 가로채지 못하게 한다.
 function originAllowed(origin) {
   if (!origin) return true; // 비브라우저(curl 등 로컬 프로세스)
   return /^chrome-extension:\/\/[a-p]{32}$/.test(origin)
-    || /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(origin);
+    || /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(origin)
+    || /^https?:\/\/tauri\.localhost$/.test(origin); // 데스크톱 앱(Tauri 2, Windows WebView2)
 }
 
 function corsHeaders(origin) {

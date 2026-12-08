@@ -232,9 +232,11 @@ export class MenuBar {
     window.open(url, "_blank");
   }
 
-  _about() {
-    const version = globalThis.chrome?.runtime?.getManifest?.()?.version || "0.9.0";
-    this.app.dialogs.alert("정보", `Canvas Photo Editor v${version}`);
+  async _about() {
+    // 데스크톱 앱은 설치된 실행 파일의 버전, 확장은 manifest 버전을 보여 준다
+    const desktopVersion = await globalThis.__TAURI__?.app?.getVersion?.().catch(() => null);
+    const version = desktopVersion || globalThis.chrome?.runtime?.getManifest?.()?.version || "0.9.0";
+    this.app.dialogs.alert("정보", `Canvas Photo Editor v${version}${desktopVersion ? " (데스크톱 앱)" : ""}`);
   }
 
   _build() {

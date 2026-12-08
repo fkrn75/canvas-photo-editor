@@ -1,13 +1,32 @@
 # Canvas Photo Editor
 
-크롬/엣지 확장프로그램(Manifest V3)으로 동작하는 **포토샵 7 수준의 이미지 에디터**입니다.
+Windows 데스크톱 앱과 크롬/엣지 확장프로그램(Manifest V3)으로 동작하는 **포토샵 7 수준의 이미지 에디터**입니다.
 외부 라이브러리·빌드 도구 없이 순수 HTML/CSS/JavaScript + Canvas API로만 작성했습니다. 완전 오프라인으로 동작합니다.
 
 > 대상 OS: Windows 10 / 11 · 대상 브라우저: Chrome, Edge (Chromium 계열)
 
 ---
 
-## 설치 (압축해제 로드)
+## 설치 — Windows 데스크톱 앱 (자동 업데이트)
+
+1. [Releases](https://github.com/fkrn75/canvas-photo-editor/releases/latest) 에서 `Canvas Photo Editor_<버전>_x64-setup.exe` 를 내려받아 실행합니다(관리자 권한 불필요, 사용자 폴더에 설치).
+   - 코드 서명 인증서가 없어 처음 실행할 때 Windows SmartScreen 경고가 뜰 수 있습니다. [추가 정보] → [실행]을 누르세요.
+2. 시작 메뉴의 **Canvas Photo Editor** 로 실행합니다.
+
+**자동 업데이트**: 앱을 켤 때마다 GitHub Releases 에 새 버전이 있는지 확인하고, 있으면 설치할지 묻습니다. [지금 설치]를 누르면 내려받아 설치한 뒤 새 버전으로 다시 열립니다. 저장하지 않은 작업이 있으면 먼저 저장하라고 알려 줍니다. 수동 확인은 **[도움말 > 업데이트 확인…]**. 설치 파일은 서명(minisign)이 맞아야만 설치되므로 다른 파일로 바꿔치기할 수 없습니다.
+
+### 새 버전 배포 (개발자용)
+
+1. `package.json` 의 `version` 을 올리고(`manifest.json` 도 같이), CHANGELOG 를 적고 커밋합니다.
+2. 같은 버전의 태그를 push 합니다: `git tag v0.9.1 && git push origin v0.9.1`
+3. GitHub Actions(`.github/workflows/desktop-release.yml`)가 테스트 → 설치 파일 빌드·서명 → Release 게시(`latest.json` 포함)를 합니다. 설치된 앱은 다음 실행 때 새 버전을 알려 줍니다.
+
+- 데스크톱 셸 소스는 `desktop/`(Tauri 2). 웹 앱 본체는 그대로이며 `desktop/copy-web.mjs` 가 빌드 때 필요한 파일만 복사합니다.
+- 로컬 빌드: `cd desktop && npm ci && npm run build` (Rust 필요). 업데이트용 서명에는 환경변수 `TAURI_SIGNING_PRIVATE_KEY` 가 필요합니다. 개인키는 저장소에 넣지 않고 GitHub 시크릿 `TAURI_SIGNING_PRIVATE_KEY` 에 둡니다. **개인키를 잃어버리면 이미 설치된 앱은 더 이상 자동 업데이트를 받을 수 없습니다** — 따로 백업해 두세요.
+
+---
+
+## 설치 — 크롬/엣지 확장 (압축해제 로드)
 
 1. 크롬 주소창에 `chrome://extensions` 입력 (엣지는 `edge://extensions`)
 2. 우측 상단 **개발자 모드**를 켭니다
@@ -159,5 +178,7 @@ canvas-photo-editor/
 외부 네트워크 호출·텔레메트리는 전혀 없습니다. 이미지·설정·팔레트 프리셋 등 모든 데이터는 브라우저 로컬(localStorage/IndexedDB)에만 저장되며 외부로 전송되지 않습니다. PSD/PSB/ORA/WebP 입출력과 확장 필터·히스토그램·정보·내비게이터 패널도 모두 로컬에서 처리합니다.
 
 유일한 예외는 사용자가 직접 켜는 **AI 연결(MCP)** 입니다. 켰을 때만 이 PC의 `127.0.0.1`(로컬 MCP 서버)와 통신하며, 꺼져 있으면 네트워크 호출은 0건입니다(`js/io/mcp-bridge.js` 외 `fetch`/`XMLHttpRequest`/`WebSocket` 사용 0건).
+
+**데스크톱 앱**은 여기에 하나가 더 있습니다. 시작할 때와 [업데이트 확인…]을 누를 때 GitHub Releases(`github.com/fkrn75/canvas-photo-editor`)에서 최신 버전 정보(`latest.json`)를 받아 오고, 설치를 승인하면 설치 파일을 내려받습니다. 이미지나 사용 정보는 보내지 않습니다. 크롬 확장에서는 이 통신이 없습니다.
 
 라이선스: 자유 사용. 참고 오픈소스(패턴 참조): miniPaint(MIT), StackBlur.

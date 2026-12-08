@@ -76,6 +76,10 @@ test("initialize → tools/list → 미연결 시 isError → HTTP 브리지 sta
     assert.equal(st.headers.get("access-control-allow-origin"), "http://localhost:8124");
     assert.equal((await st.json()).connected, false);
 
+    // 데스크톱 앱(Tauri) origin 허용
+    const desk = await fetch(`http://127.0.0.1:${PORT}/status`, { headers: { Origin: "http://tauri.localhost" } });
+    assert.equal(desk.status, 200);
+
     // 임의 웹사이트 origin 은 거부(브리지 가로채기 방지)
     const evil = await fetch(`http://127.0.0.1:${PORT}/status`, { headers: { Origin: "https://evil.example" } });
     assert.equal(evil.status, 403);
